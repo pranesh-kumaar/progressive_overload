@@ -36,8 +36,7 @@ SUPABASE_DB_URL = "postgresql://..."
 
 Keep the real connection URI private; do not commit it. The app creates its
 tables on first start and saves workout sets, custom exercises, and target loads
-to Supabase. Without this secret, it uses local SQLite and displays a warning
-that hosted storage may not persist.
+to Supabase. Without this secret, it uses local SQLite.
 
 The workout workspace uses a Streamlit fragment, so its interactions rerun the
 workspace rather than the app's entire script. Workout records are written

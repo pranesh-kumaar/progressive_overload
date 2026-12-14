@@ -29,6 +29,18 @@ MUSCLE_GROUPS = {
     "Calves": ["Standing calf raise", "Seated calf raise"],
     "Core": ["Cable crunch", "Hanging leg raise", "Plank"],
 }
+MUSCLE_GROUP_ICONS = {
+    "Chest": "🏋️",
+    "Back": "🏋️",
+    "Shoulders": "🏋️",
+    "Biceps": "💪",
+    "Triceps": "💪",
+    "Quads": "🦵",
+    "Hamstrings": "🦵",
+    "Glutes": "🦵",
+    "Calves": "🦵",
+    "Core": "🧘",
+}
 DATABASE_PATH = Path(__file__).with_name("workouts.sqlite3")
 
 try:
@@ -136,11 +148,6 @@ def initialize_database():
 
 
 initialize_database()
-if not DATABASE_URL:
-    st.warning(
-        "Using local SQLite storage. For workout data that survives hosted-app "
-        "restarts, add SUPABASE_DB_URL to the app's Streamlit secrets."
-    )
 
 
 def load_workout_sets():
@@ -241,7 +248,7 @@ st.markdown(
     div[data-testid="stNumberInput"] button {min-height:unset;}
     div[data-testid="stTabs"] [role="tab"] {font-weight:600;}
     .st-key-muscle-groups [data-testid="stHorizontalBlock"] { flex-wrap:wrap; }
-    .st-key-mobile-muscle-group-picker { display:none; }
+    .st-key-muscle-groups [data-testid="stHorizontalBlock"] > div { flex:1 1 18%; min-width:0; }
     @media(max-width:700px) {
       .block-container {padding:1.1rem 1rem 3rem;}
       .brand-row {margin-bottom:2rem;}
@@ -257,8 +264,8 @@ st.markdown(
             .latest-workout-table {table-layout:fixed;}
             .latest-workout-table th, .latest-workout-table td {padding:.45rem .25rem; font-size:.68rem;}
             .latest-workout-table .exercise-cell {font-size:.7rem;}
-            .st-key-muscle-groups { display:none; }
-            .st-key-mobile-muscle-group-picker { display:block; }
+            .st-key-muscle-groups [data-testid="stHorizontalBlock"] > div { flex:1 1 30%; }
+            .st-key-muscle-groups div[data-testid="stButton"] button { min-height:52px; padding:.35rem .2rem; font-size:.72rem; }
     }
     </style>
     """,
@@ -313,11 +320,13 @@ def training_workspace():
     with add_exercise_control:
         with st.popover("＋ Add exercise", use_container_width=True):
             with st.form("add_exercise_form", clear_on_submit=True):
-                new_group = st.selectbox(
+                new_group = st.radio(
                     "Muscle group",
                     groups,
                     index=groups.index(selected_group),
+                    format_func=lambda group: f"{MUSCLE_GROUP_ICONS.get(group, '💪')} {group}",
                     key="new_exercise_group",
+                    horizontal=True,
                 )
                 new_exercise = st.text_input("Exercise name", key="new_exercise_name")
                 add_exercise = st.form_submit_button("Add exercise", use_container_width=True)
@@ -341,25 +350,13 @@ def training_workspace():
                     selected_group = new_group
                     st.success(f"Added {new_exercise} to {new_group}.")
 
-    with st.container(key="mobile-muscle-group-picker"):
-        mobile_group = st.selectbox(
-            "Muscle group",
-            groups,
-            index=groups.index(selected_group),
-            key=f"mobile_group_select_{selected_group}",
-        )
-    if mobile_group != selected_group:
-        selected_group = mobile_group
-        st.session_state.selected_group = mobile_group
-        st.session_state.selected_exercise = MUSCLE_GROUPS[mobile_group][0]
-
     with st.container(key="muscle-groups"):
         for start in range(0, len(groups), 5):
             row = st.columns(5)
             for column, group in zip(row, groups[start : start + 5]):
                 with column:
                     if st.button(
-                        group,
+                        f"{MUSCLE_GROUP_ICONS.get(group, '💪')} {group}",
                         key=f"group_{group}",
                         type="primary" if selected_group == group else "secondary",
                         use_container_width=True,
